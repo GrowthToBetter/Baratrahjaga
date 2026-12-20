@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Image from "next/image"
+import { useState } from "react";
+import Image from "next/image";
 
 interface CertificateViewerProps {
-  isPdf: boolean
-  viewUrl: string
-  downloadUrl: string
-  certificateName: string
-  certificatePath: string
+  isPdf: boolean;
+  viewUrl: string;
+  downloadUrl: string;
+  certificateName: string;
+  certificatePath: string;
 }
 
 export function CertificateViewer({
@@ -18,36 +18,47 @@ export function CertificateViewer({
   certificateName,
   certificatePath,
 }: CertificateViewerProps) {
-  const [pdfError, setPdfError] = useState(false)
+  const [viewerError, setViewerError] = useState(false);
 
-  if (pdfError) {
+  if (viewerError) {
     return (
-      <div className="p-6 text-center text-gray-400">
-        PDF preview not available.{" "}
-        <a href={downloadUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">
-          Click here to download
+      <div className="flex min-h-[320px] flex-col items-center justify-center gap-4 p-8 text-center">
+        <p className="folio-meta text-[var(--accent-ink)]">Preview Unavailable</p>
+        <p className="max-w-md text-sm text-[var(--fg-muted)]">
+          Inline document rendering could not load in this browser. Open or download the original certificate file directly.
+        </p>
+        <a
+          href={downloadUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="folio-focus inline-flex min-h-[44px] items-center border border-[var(--accent-rule)] bg-[var(--accent-fill)] px-5 text-sm font-semibold text-[var(--accent-on-fill)]"
+        >
+          Open Original File
         </a>
       </div>
-    )
+    );
   }
 
-  return (
-    <>
-      {isPdf ? (
-        <div className="relative w-full" style={{ height: "calc(100vh - 300px)", minHeight: "600px" }}>
-          <iframe
-            src={`${viewUrl}#toolbar=0&navpanes=0`}
-            className="w-full h-full rounded-lg border border-white/10"
-            title={certificateName}
-            allow="fullscreen"
-            onError={() => setPdfError(true)}
-          />
-        </div>
-      ) : (
-        <div className="relative w-full aspect-[4/3]">
-          <Image src={certificatePath || "/placeholder.svg"} alt={certificateName} fill className="object-contain" />
-        </div>
-      )}
-    </>
-  )
+  return isPdf ? (
+    <div className="relative h-[70vh] min-h-[460px] w-full bg-[#141311]">
+      <iframe
+        src={`${viewUrl}#toolbar=0&navpanes=0`}
+        className="h-full w-full border-0"
+        title={certificateName}
+        allow="fullscreen"
+        onError={() => setViewerError(true)}
+      />
+    </div>
+  ) : (
+    <div className="relative aspect-[4/3] w-full bg-[#141311]">
+      <Image
+        src={certificatePath}
+        alt={certificateName}
+        fill
+        sizes="(max-width: 1024px) 100vw, 85vw"
+        className="object-contain"
+        onError={() => setViewerError(true)}
+      />
+    </div>
+  );
 }

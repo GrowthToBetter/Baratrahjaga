@@ -5,11 +5,17 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
-    domains: ["res.cloudinary.com"],
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+    ],
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: "4mb", // Misal dinaikkan jadi 4 MB
+      bodySizeLimit: "4mb",
     },
   },
 };

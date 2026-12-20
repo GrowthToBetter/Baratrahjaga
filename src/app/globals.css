@@ -2,80 +2,84 @@
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 
+/* Base tokens preserved for /admin shadcn components */
 :root {
-  --background: oklch(0 0 0); /* Pure black background */
-  --foreground: oklch(0.98 0 0); /* Almost white text */
-  --card: oklch(0.05 0 0); /* Very dark card background */
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.08 0 0);
-  --popover-foreground: oklch(0.98 0 0);
-  --primary: oklch(0.98 0 0); /* White primary for contrast */
-  --primary-foreground: oklch(0 0 0);
-  --secondary: oklch(0.15 0 0); /* Subtle gray */
-  --secondary-foreground: oklch(0.98 0 0);
-  --muted: oklch(0.15 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.2 0 0); /* Dark gray accent */
-  --accent-foreground: oklch(0.98 0 0);
+  --background: oklch(0.11 0.004 75);
+  --foreground: oklch(0.95 0.012 85);
+  --card: oklch(0.14 0.004 75);
+  --card-foreground: oklch(0.95 0.012 85);
+  --popover: oklch(0.14 0.004 75);
+  --popover-foreground: oklch(0.95 0.012 85);
+  --primary: oklch(0.95 0.012 85);
+  --primary-foreground: oklch(0.11 0.004 75);
+  --secondary: oklch(0.2 0.005 75);
+  --secondary-foreground: oklch(0.95 0.012 85);
+  --muted: oklch(0.2 0.005 75);
+  --muted-foreground: oklch(0.73 0.012 80);
+  --accent: oklch(0.23 0.008 75);
+  --accent-foreground: oklch(0.95 0.012 85);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.2 0 0);
-  --input: oklch(0.2 0 0);
-  --ring: oklch(0.5 0 0);
-  --chart-1: oklch(0.7 0 0); /* Grayscale charts */
-  --chart-2: oklch(0.6 0 0);
-  --chart-3: oklch(0.5 0 0);
-  --chart-4: oklch(0.4 0 0);
-  --chart-5: oklch(0.3 0 0);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.05 0 0);
-  --sidebar-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.98 0 0);
-  --sidebar-primary-foreground: oklch(0 0 0);
-  --sidebar-accent: oklch(0.15 0 0);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.2 0 0);
-  --sidebar-ring: oklch(0.5 0 0);
+  --border: oklch(0.26 0.006 75);
+  --input: oklch(0.26 0.006 75);
+  --ring: oklch(0.76 0.09 82);
+  --chart-1: oklch(0.76 0.09 82);
+  --chart-2: oklch(0.65 0.06 80);
+  --chart-3: oklch(0.55 0.04 78);
+  --chart-4: oklch(0.45 0.02 75);
+  --chart-5: oklch(0.35 0.01 75);
+  --radius: 0.375rem;
+  --sidebar: oklch(0.13 0.004 75);
+  --sidebar-foreground: oklch(0.95 0.012 85);
+  --sidebar-primary: oklch(0.95 0.012 85);
+  --sidebar-primary-foreground: oklch(0.11 0.004 75);
+  --sidebar-accent: oklch(0.2 0.006 75);
+  --sidebar-accent-foreground: oklch(0.95 0.012 85);
+  --sidebar-border: oklch(0.25 0.006 75);
+  --sidebar-ring: oklch(0.76 0.09 82);
+
+  /* Museum Folio Chiaroscuro palette (WCAG AA verified via contrast-check.py) */
+  --folio-parchment: #f4f0e8;
+  --folio-parchment-2: #eae4d8;
+  --folio-obsidian: #141311;
+  --folio-obsidian-2: #1d1b18;
+  --folio-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --folio-nav-h: 4.25rem;
 }
 
 .dark {
-  --background: oklch(0 0 0);
-  --foreground: oklch(0.98 0 0);
-  --card: oklch(0.05 0 0);
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.08 0 0);
-  --popover-foreground: oklch(0.98 0 0);
-  --primary: oklch(0.98 0 0);
-  --primary-foreground: oklch(0 0 0);
-  --secondary: oklch(0.15 0 0);
-  --secondary-foreground: oklch(0.98 0 0);
-  --muted: oklch(0.15 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.2 0 0);
-  --accent-foreground: oklch(0.98 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
+  --background: oklch(0.11 0.004 75);
+  --foreground: oklch(0.95 0.012 85);
+  --card: oklch(0.14 0.004 75);
+  --card-foreground: oklch(0.95 0.012 85);
+  --popover: oklch(0.14 0.004 75);
+  --popover-foreground: oklch(0.95 0.012 85);
+  --primary: oklch(0.95 0.012 85);
+  --primary-foreground: oklch(0.11 0.004 75);
+  --secondary: oklch(0.2 0.005 75);
+  --secondary-foreground: oklch(0.95 0.012 85);
+  --muted: oklch(0.2 0.005 75);
+  --muted-foreground: oklch(0.73 0.012 80);
+  --accent: oklch(0.23 0.008 75);
+  --accent-foreground: oklch(0.95 0.012 85);
+  --destructive: oklch(0.45 0.16 25.723);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.2 0 0);
-  --input: oklch(0.2 0 0);
-  --ring: oklch(0.5 0 0);
-  --chart-1: oklch(0.7 0 0);
-  --chart-2: oklch(0.6 0 0);
-  --chart-3: oklch(0.5 0 0);
-  --chart-4: oklch(0.4 0 0);
-  --chart-5: oklch(0.3 0 0);
-  --sidebar: oklch(0.05 0 0);
-  --sidebar-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.98 0 0);
-  --sidebar-primary-foreground: oklch(0 0 0);
-  --sidebar-accent: oklch(0.15 0 0);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.2 0 0);
-  --sidebar-ring: oklch(0.5 0 0);
+  --border: oklch(0.26 0.006 75);
+  --input: oklch(0.26 0.006 75);
+  --ring: oklch(0.76 0.09 82);
+  --sidebar: oklch(0.13 0.004 75);
+  --sidebar-foreground: oklch(0.95 0.012 85);
+  --sidebar-primary: oklch(0.95 0.012 85);
+  --sidebar-primary-foreground: oklch(0.11 0.004 75);
+  --sidebar-accent: oklch(0.2 0.006 75);
+  --sidebar-accent-foreground: oklch(0.95 0.012 85);
+  --sidebar-border: oklch(0.25 0.006 75);
+  --sidebar-ring: oklch(0.76 0.09 82);
 }
 
 @theme inline {
-  --font-sans: "Geist", "Geist Fallback";
-  --font-mono: "Geist Mono", "Geist Mono Fallback";
+  --font-display: var(--font-display), "Georgia", "Times New Roman", serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -116,11 +120,180 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
   }
+}
+
+/* Adaptive Chiaroscuro surface tones */
+[data-tone="parchment"] {
+  --bg: #f4f0e8;
+  --bg-elevated: #eae4d8;
+  --fg: #141311;
+  --fg-muted: #57524a;
+  --accent-ink: #75551a;
+  --accent-rule: #8a6623;
+  --accent-fill: #75551a;
+  --accent-on-fill: #f4f0e8;
+  --hairline: rgba(20, 19, 17, 0.2);
+  --control-border: #6e685e;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+[data-tone="obsidian"] {
+  --bg: #141311;
+  --bg-elevated: #1d1b18;
+  --fg: #f4f0e8;
+  --fg-muted: #b5aea2;
+  --accent-ink: #d4af6a;
+  --accent-rule: #c49a4b;
+  --accent-fill: #d4af6a;
+  --accent-on-fill: #141311;
+  --hairline: rgba(244, 240, 232, 0.2);
+  --control-border: #9c9488;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+/* Editorial container and fluid typography */
+.folio-container {
+  width: 100%;
+  max-width: 87.5rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 3.6vw, 3.25rem);
+}
+
+.folio-giant {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9.2vw, 8.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+.folio-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.4vw, 4.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.folio-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+
+.folio-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.1vw, 1.95rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+
+.folio-meta {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
+}
+
+/* Pure-CSS Renaissance architectural framing */
+.folio-plate {
+  position: relative;
+  border: 1px solid var(--hairline);
+  padding: 0.625rem;
+}
+
+.folio-plate-inner {
+  position: relative;
+  border: 1px solid var(--hairline);
+}
+
+.folio-corner {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-color: var(--accent-rule);
+  pointer-events: none;
+}
+
+.folio-corner-tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.folio-corner-tr {
+  top: -1px;
+  right: -1px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.folio-corner-bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.folio-corner-br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+/* Ornamental hairline divider with centered Renaissance diamond mark */
+.folio-rule {
+  position: relative;
+  height: 1px;
+  background-color: var(--hairline);
+}
+
+.folio-rule::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background-color: var(--bg);
+  border: 1px solid var(--accent-rule);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Animated editorial link underline */
+.folio-link {
+  background-image: linear-gradient(var(--accent-rule), var(--accent-rule));
+  background-position: 0% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.45s var(--folio-ease), color 0.25s var(--folio-ease);
+}
+
+.folio-link:hover,
+.folio-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Accessible keyboard focus indicator across both tones */
+.folio-focus:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -133,14 +306,24 @@
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
+  background: rgba(244, 240, 232, 0.2);
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(244, 240, 232, 0.35);
 }
 
-.transition-smooth {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

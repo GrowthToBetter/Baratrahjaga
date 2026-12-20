@@ -1,66 +1,147 @@
-import Link from "next/link"
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { PROFILE } from "@/data/portfolio";
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2600);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  };
 
   return (
-    <footer className="border-t border-white/10 bg-black text-white">
-      <div className="container mx-auto px-4 py-12 max-w-7xl">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          {/* About */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-white/10 border border-white/20 flex items-center justify-center">
-                <span className="text-white font-bold text-sm">JR</span>
-              </div>
-              <span className="text-white font-medium">Baratrahjaga</span>
-            </div>
-            <p className="text-white/60 text-sm leading-relaxed">
-              Fullstack Developer dari SMK Telkom Malang. Membangun solusi digital dengan teknologi modern dan
-              pendekatan user-centric.
-            </p>
+    <footer id="contact" data-tone="obsidian" className="border-t border-[var(--hairline)]">
+      <div className="folio-container py-24 md:py-36">
+        <div className="folio-rule mb-20 md:mb-24" aria-hidden="true" />
+
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="folio-meta mb-5 text-[var(--accent-ink)]">Colophon / Correspondence</p>
+            <h2 className="folio-giant text-[var(--fg)]">
+              Begin a <span className="italic text-[var(--accent-ink)]">conversation.</span>
+            </h2>
           </div>
 
-          {/* Navigation */}
-          <div className="space-y-3">
-            <h3 className="text-white font-semibold text-sm mb-4">Navigation</h3>
-            <ul className="space-y-2">
+          <div className="space-y-7 lg:col-span-5 lg:pl-8">
+            <p className="max-w-[38ch] text-base leading-relaxed text-[var(--fg-muted)]">
+              Open for full-time engineering roles, long-term SaaS maintenance contracts, and collaborative technical builds.
+            </p>
+
+            <div className="space-y-4">
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="folio-focus folio-link inline-flex min-h-[44px] items-center font-display text-2xl text-[var(--fg)] sm:text-3xl"
+              >
+                {PROFILE.email}
+              </a>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="folio-focus inline-flex min-h-[44px] items-center border border-[var(--control-border)] px-5 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent-rule)] hover:text-[var(--accent-ink)]"
+                >
+                  {copied ? "Email address copied" : "Copy email address"}
+                </button>
+                <a
+                  href={PROFILE.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="folio-focus inline-flex min-h-[44px] items-center border border-[var(--accent-rule)] bg-[var(--accent-fill)] px-5 text-sm font-semibold text-[var(--accent-on-fill)] transition-opacity hover:opacity-90"
+                >
+                  Message on WhatsApp
+                </a>
+              </div>
+              <p className="sr-only" aria-live="polite">
+                {copied ? "baratrahjaga@gmail.com copied to clipboard." : ""}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-24 grid grid-cols-1 gap-10 border-t border-[var(--hairline)] pt-10 text-sm sm:grid-cols-2 lg:grid-cols-12">
+          <div className="space-y-2 lg:col-span-4">
+            <p className="folio-meta">Navigation</p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
               <li>
-                <Link href="/" className="text-white/60 hover:text-white text-sm transition-colors">
-                  Home
+                <Link href="/#profile" className="folio-focus folio-link inline-flex min-h-[44px] items-center text-[var(--fg)]">
+                  Profile
                 </Link>
               </li>
               <li>
-                <Link href="/certificates" className="text-white/60 hover:text-white text-sm transition-colors">
+                <Link href="/#craft" className="folio-focus folio-link inline-flex min-h-[44px] items-center text-[var(--fg)]">
+                  Craft
+                </Link>
+              </li>
+              <li>
+                <Link href="/#works" className="folio-focus folio-link inline-flex min-h-[44px] items-center text-[var(--fg)]">
+                  Works
+                </Link>
+              </li>
+              <li>
+                <Link href="/#chronicle" className="folio-focus folio-link inline-flex min-h-[44px] items-center text-[var(--fg)]">
+                  Chronicle
+                </Link>
+              </li>
+              <li>
+                <Link href="/certificates" className="folio-focus folio-link inline-flex min-h-[44px] items-center text-[var(--fg)]">
                   Certificates
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Contact */}
-          <div className="space-y-3">
-            <h3 className="text-white font-semibold text-sm mb-4">Contact</h3>
-            <address className="not-italic text-white/60 text-sm space-y-1">
-              <p>Jean Richnerd Rantabaratrahjaga</p>
-              <p>Malang, Jawa Timur</p>
-              <p className="pt-2">
-                <a href="https://wa.me/6281235667629" className="hover:text-white transition-colors">
-                  +62 812 3566 7629
+          <div className="space-y-2 lg:col-span-4">
+            <p className="folio-meta">External Records</p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
+              <li>
+                <a
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="folio-focus folio-link inline-flex min-h-[44px] items-center text-[var(--fg)]"
+                >
+                  GitHub
                 </a>
-              </p>
-            </address>
+              </li>
+              <li>
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="folio-focus folio-link inline-flex min-h-[44px] items-center text-[var(--fg)]"
+                >
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a
+                  href={PROFILE.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="folio-focus folio-link inline-flex min-h-[44px] items-center text-[var(--fg)]"
+                >
+                  Instagram
+                </a>
+              </li>
+            </ul>
           </div>
-        </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-white/40 text-xs">© {currentYear} Baratrahjaga. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <span className="text-white/40 text-xs">Built with Next.js</span>
+          <div className="space-y-1.5 text-[var(--fg-muted)] lg:col-span-4 lg:text-right">
+            <p className="text-[var(--fg)]">{PROFILE.fullName}</p>
+            <p>{PROFILE.location}</p>
+            <p className="pt-1 text-xs">{PROFILE.phoneDisplay} / 2026 Folio Edition</p>
           </div>
         </div>
       </div>
     </footer>
-  )
+  );
 }

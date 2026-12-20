@@ -1,182 +1,239 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import Link from "next/link"
+import { useState, useMemo } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { FolioFrame } from "@/components/portfolio/FolioFrame";
 
 type Certificate = {
-  id: string
-  name: string
-  issuer: string | null
-  path: string
-  download_url: string | null
-  file_type: string | null
-  desc: string | null
-  issued_date: string | null
+  id: string;
+  name: string;
+  issuer: string | null;
+  path: string;
+  download_url: string | null;
+  file_type: string | null;
+  desc: string | null;
+  issued_date: string | null;
   category: {
-    id: string
-    name: string
-  } | null
-}
+    id: string;
+    name: string;
+  } | null;
+};
 
 type Category = {
-  id: string
-  name: string
+  id: string;
+  name: string;
+};
+
+function formatDate(dateString: string | null): string {
+  if (!dateString) return "Date unrecorded";
+  const parsed = new Date(dateString);
+  if (Number.isNaN(parsed.getTime())) return dateString;
+  return parsed.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 export function CertificatesFilter({
   certificates,
   categories,
 }: {
-  certificates: Certificate[]
-  categories: Category[]
+  certificates: Certificate[];
+  categories: Category[];
 }) {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all")
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [query, setQuery] = useState<string>("");
 
-  const filteredCertificates =
-    selectedCategory === "all" ? certificates : certificates.filter((cert) => cert.category?.id === selectedCategory)
+  const filteredCertificates = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+    return certificates.filter((cert) => {
+      const matchesCategory =
+        selectedCategory === "all" || cert.category?.id === selectedCategory;
+      const matchesQuery =
+        normalizedQuery.length === 0 ||
+        cert.name.toLowerCase().includes(normalizedQuery) ||
+        (cert.issuer ?? "").toLowerCase().includes(normalizedQuery) ||
+        (cert.category?.name ?? "").toLowerCase().includes(normalizedQuery);
+      return matchesCategory && matchesQuery;
+    });
+  }, [certificates, selectedCategory, query]);
+
+  const hasActiveFilter = selectedCategory !== "all" || query.trim().length > 0;
 
   return (
-    <div className="space-y-8">
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-2 justify-center">
-        <Button
-          variant={selectedCategory === "all" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setSelectedCategory("all")}
-          className={
-            selectedCategory === "all"
-              ? "bg-white text-black hover:bg-white/90"
-              : "bg-white/5 border-white/10 hover:bg-white/10 text-white"
-          }
+    <div className="space-y-10">
+      {/* Controls bar: search + category tabs */}
+      <div className="space-y-6 border-b border-[var(--hairline)] pb-8">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="folio-meta text-[var(--accent-ink)]">Database Repository</p>
+            <h2 className="folio-h2 mt-1 text-[var(--fg)]">
+              Documented Certificates ({filteredCertificates.length})
+            </h2>
+          </div>
+
+          <div className="w-full md:max-w-sm">
+            <label htmlFor="certificate-search" className="sr-only">
+              Search certificates by title or issuer
+            </label>
+            <input
+              id="certificate-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Filter by title or issuer..."
+              className="folio-focus min-h-[44px] w-full border border-[var(--control-border)] bg-[#1D1B18] px-4 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)]"
+            />
+          </div>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Filter certificates by category"
+          className="flex flex-wrap gap-2"
         >
-          All ({certificates.length})
-        </Button>
-        {categories.map((category) => {
-          const count = certificates.filter((cert) => cert.category?.id === category.id).length
-          return (
-            <Button
-              key={category.id}
-              variant={selectedCategory === category.id ? "default" : "outline"}
-              size="sm"
-              onClick={() => setSelectedCategory(category.id)}
-              className={
-                selectedCategory === category.id
-                  ? "bg-white text-black hover:bg-white/90"
-                  : "bg-white/5 border-white/10 hover:bg-white/10 text-white"
-              }
-            >
-              {category.name} ({count})
-            </Button>
-          )
-        })}
+          <button
+            type="button"
+            aria-pressed={selectedCategory === "all"}
+            onClick={() => setSelectedCategory("all")}
+            className={`folio-focus inline-flex min-h-[44px] items-center gap-2 border px-4 text-sm font-medium transition-colors ${
+              selectedCategory === "all"
+                ? "border-[var(--accent-rule)] bg-[var(--accent-fill)] text-[var(--accent-on-fill)]"
+                : "border-[var(--control-border)] text-[var(--fg)] hover:border-[var(--accent-rule)] hover:text-[var(--accent-ink)]"
+            }`}
+          >
+            <span>All</span>
+            <span className="text-xs opacity-80">({certificates.length})</span>
+          </button>
+
+          {categories.map((category) => {
+            const count = certificates.filter(
+              (cert) => cert.category?.id === category.id
+            ).length;
+            const active = selectedCategory === category.id;
+
+            return (
+              <button
+                key={category.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedCategory(category.id)}
+                className={`folio-focus inline-flex min-h-[44px] items-center gap-2 border px-4 text-sm font-medium transition-colors ${
+                  active
+                    ? "border-[var(--accent-rule)] bg-[var(--accent-fill)] text-[var(--accent-on-fill)]"
+                    : "border-[var(--control-border)] text-[var(--fg)] hover:border-[var(--accent-rule)] hover:text-[var(--accent-ink)]"
+                }`}
+              >
+                <span>{category.name}</span>
+                <span className="text-xs opacity-80">({count})</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Certificates Grid */}
+      {/* Empty state or archive grid */}
       {filteredCertificates.length === 0 ? (
-        <Card className="bg-white/[0.02] border-white/10 p-12">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-            </div>
-            <h3 className="text-xl font-semibold text-white/80 mb-2">No certificates in this category</h3>
-            <p className="text-white/50 text-sm">Try selecting a different category.</p>
-          </div>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCertificates.map((cert) => (
-            <Card
-              key={cert.id}
-              className="group bg-white/[0.02] border-white/10 backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/20 transition-all duration-300 overflow-hidden"
+        <div className="border border-[var(--hairline)] bg-[var(--bg-elevated)] p-10 text-center">
+          <p className="folio-meta text-[var(--accent-ink)]">No Matching Records</p>
+          <h3 className="folio-h3 mt-2 text-[var(--fg)]">
+            {certificates.length === 0
+              ? "No certificates are stored in the repository yet."
+              : "No certificates match the current filter."}
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--fg-muted)]">
+            {hasActiveFilter
+              ? "Clear the search query or switch back to all categories to view available records."
+              : "Official verification links remain accessible in the registry section above."}
+          </p>
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("all");
+                setQuery("");
+              }}
+              className="folio-focus mt-6 inline-flex min-h-[44px] items-center border border-[var(--accent-rule)] px-5 text-sm font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-fill)] hover:text-[var(--accent-on-fill)]"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-white/5">
-                {cert.file_type === "pdf" ? (
-                  <div className="relative w-full h-full">
-                    <iframe
-                      src={`${cert.path}#toolbar=0&navpanes=0&scrollbar=0`}
-                      className="w-full h-full pointer-events-none"
-                      title={cert.name}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-                    <Badge className="absolute top-3 right-3 bg-red-500/90 text-white border-none z-10">PDF</Badge>
-                  </div>
-                ) : (
-                  <div className="relative w-full h-full">
-                    <img
-                      src={cert.path || "/placeholder.svg"}
-                      alt={cert.name || "Certificate"}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  </div>
-                )}
+              Reset filters
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-3">
+          {filteredCertificates.map((cert, idx) => {
+            const isPdf = cert.file_type === "pdf";
 
-                {cert.category && (
-                  <Badge className="absolute top-3 left-3 bg-black/80 backdrop-blur-sm text-white border-white/20 z-10">
-                    {cert.category.name}
-                  </Badge>
-                )}
-              </div>
+            return (
+              <article
+                key={cert.id}
+                className="flex flex-col justify-between border border-[var(--hairline)] bg-[var(--bg-elevated)] p-5"
+              >
+                <div className="space-y-4">
+                  <FolioFrame
+                    plateNumber={`Rec. ${String(idx + 1).padStart(2, "0")}`}
+                    caption={cert.category?.name ?? (isPdf ? "PDF Document" : "Image Record")}
+                    innerClassName="overflow-hidden bg-[#141311]"
+                  >
+                    {isPdf ? (
+                      <div className="flex aspect-[4/3] w-full flex-col justify-between p-5">
+                        <div className="flex items-center justify-between gap-2 border-b border-[var(--hairline)] pb-3">
+                          <span className="folio-meta text-[var(--accent-ink)]">PDF Folio</span>
+                          <span className="folio-meta">{formatDate(cert.issued_date)}</span>
+                        </div>
+                        <p className="font-display text-2xl leading-snug text-[var(--fg)] line-clamp-3">
+                          {cert.name}
+                        </p>
+                        <p className="text-xs text-[var(--fg-muted)]">
+                          Open detail plate to inspect full document
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="relative aspect-[4/3] w-full">
+                        <Image
+                          src={cert.path}
+                          alt={cert.name}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 30vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                  </FolioFrame>
 
-              <div className="p-5 space-y-3">
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-1 line-clamp-2">{cert.name}</h3>
-                  {cert.issuer && <p className="text-white/60 text-sm font-medium">{cert.issuer}</p>}
-                  {cert.desc && <p className="text-white/50 text-sm line-clamp-2 mt-2">{cert.desc}</p>}
+                  <div className="space-y-1.5">
+                    <h3 className="folio-h3 text-[var(--fg)]">{cert.name}</h3>
+                    {cert.issuer && (
+                      <p className="text-sm font-medium text-[var(--accent-ink)]">
+                        {cert.issuer}
+                      </p>
+                    )}
+                    {cert.desc && (
+                      <p className="text-sm leading-relaxed text-[var(--fg-muted)] line-clamp-2">
+                        {cert.desc}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                {cert.issued_date && (
-                  <div className="flex items-center gap-2 text-xs text-white/40 pt-2 border-t border-white/10">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                      />
-                    </svg>
-                    <span>{new Date(cert.issued_date).toLocaleDateString()}</span>
-                  </div>
-                )}
-
-                <Link href={`/certificates/${cert.id}`}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full bg-white/5 border-white/10 hover:bg-white/10 text-white"
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--hairline)] pt-4">
+                  <span className="text-xs text-[var(--fg-muted)]">
+                    {formatDate(cert.issued_date)}
+                  </span>
+                  <Link
+                    href={`/certificates/${cert.id}`}
+                    className="folio-focus inline-flex min-h-[44px] items-center border border-[var(--control-border)] px-4 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent-rule)] hover:text-[var(--accent-ink)]"
                   >
-                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                      />
-                    </svg>
-                    View Certificate
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          ))}
+                    Inspect Record
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>
-  )
+  );
 }

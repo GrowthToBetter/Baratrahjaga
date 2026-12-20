@@ -1,117 +1,144 @@
-import { prisma } from "@/lib/prisma"
-import { notFound } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Calendar, Building2, ArrowLeft, ExternalLink, Download } from "lucide-react"
-import Link from "next/link"
-import Layout from "@/components/dashboard/Layout"
-import { CertificateViewer } from "@/components/dashboard/certificate-viewer"
+import { prisma } from "@/lib/prisma";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { CertificateViewer } from "@/components/dashboard/certificate-viewer";
+import { FolioFrame } from "@/components/portfolio/FolioFrame";
 
 async function getCertificate(id: string) {
   try {
-    const certificate = await prisma.certificate.findUnique({
+    return await prisma.certificate.findUnique({
       where: { id },
       include: { category: true },
-    })
-    return certificate
+    });
   } catch (error) {
-    console.error("Error fetching certificate:", error)
-    return null
+    console.error("Error fetching certificate:", error);
+    return null;
   }
 }
 
-function formatCloudinaryPdfUrl(url: string): string {
-  // Return URL as-is since we set fl_attachment:inline during upload
-  return url
+function formatDate(dateString: string | null): string {
+  if (!dateString) return "Not specified";
+  const parsed = new Date(dateString);
+  if (Number.isNaN(parsed.getTime())) return dateString;
+  return parsed.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 }
 
 export default async function CertificateDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string }>;
 }) {
-  const { id } = await params
-  const certificate = await getCertificate(id)
+  const { id } = await params;
+  const certificate = await getCertificate(id);
 
   if (!certificate) {
-    notFound()
+    notFound();
   }
 
-  const isPdf = certificate.file_type === "pdf"
-  const viewUrl = certificate.path
-  const downloadUrl = certificate.download_url || certificate.path
+  const isPdf = certificate.file_type === "pdf";
+  const viewUrl = certificate.path;
+  const downloadUrl = certificate.download_url || certificate.path;
 
   return (
-    <Layout>
-      <div className="min-h-screen bg-black text-white">
-        <div className="max-w-5xl mx-auto p-6 space-y-6">
-          {/* Header */}
-          <div className="flex items-start gap-4">
-            <Button variant="ghost" size="icon" className="text-white/60 hover:text-white hover:bg-white/10" asChild>
-              <Link href="/certificates">
-                <ArrowLeft className="h-5 w-5" />
-              </Link>
-            </Button>
-            <div className="flex-1">
-              <h1 className="text-3xl font-bold">{certificate.name}</h1>
+    <>
+      <section
+        data-tone="parchment"
+        className="border-b border-[var(--hairline)] py-12 md:py-16"
+      >
+        <div className="folio-container space-y-8">
+          <Link
+            href="/certificates"
+            className="folio-focus folio-link inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--accent-ink)]"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Return to Certificates Archive</span>
+          </Link>
+
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="space-y-3 lg:col-span-8">
+              {certificate.category && (
+                <p className="folio-meta text-[var(--accent-ink)]">
+                  {certificate.category.name}
+                </p>
+              )}
+              <h1 className="folio-display text-[var(--fg)]">{certificate.name}</h1>
               {certificate.issuer && (
-                <div className="flex items-center gap-2 mt-2 text-white/60">
-                  <Building2 className="h-4 w-4" />
-                  <span>{certificate.issuer}</span>
-                </div>
+                <p className="text-lg text-[var(--fg-muted)]">{certificate.issuer}</p>
               )}
             </div>
-            {certificate.category && (
-              <Badge variant="secondary" className="bg-white/10 text-white border-white/20">
-                {certificate.category.name}
-              </Badge>
-            )}
+
+            <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+              <a
+                href={viewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="folio-focus inline-flex min-h-[44px] items-center border border-[var(--accent-rule)] bg-[var(--accent-fill)] px-5 text-sm font-semibold text-[var(--accent-on-fill)] transition-opacity hover:opacity-90"
+              >
+                Open Original
+              </a>
+              <a
+                href={downloadUrl}
+                download
+                className="folio-focus inline-flex min-h-[44px] items-center border border-[var(--control-border)] px-5 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent-rule)] hover:text-[var(--accent-ink)]"
+              >
+                Download File
+              </a>
+            </div>
           </div>
 
-          {/* Metadata */}
-          <div className="flex flex-wrap gap-4 text-sm text-white/60">
-            {certificate.issued_date && (
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                <span>Issued on {new Date(certificate.issued_date).toLocaleDateString()}</span>
-              </div>
-            )}
-          </div>
+          <dl className="grid grid-cols-1 gap-4 border-t border-[var(--hairline)] pt-6 sm:grid-cols-3">
+            <div>
+              <dt className="folio-meta">Issued Date</dt>
+              <dd className="mt-1 text-sm text-[var(--fg)]">
+                {formatDate(certificate.issued_date)}
+              </dd>
+            </div>
+            <div>
+              <dt className="folio-meta">Issuing Body</dt>
+              <dd className="mt-1 text-sm text-[var(--fg)]">
+                {certificate.issuer || "Not specified"}
+              </dd>
+            </div>
+            <div>
+              <dt className="folio-meta">Format</dt>
+              <dd className="mt-1 text-sm uppercase text-[var(--fg)]">
+                {isPdf ? "PDF Document" : "Image Record"}
+              </dd>
+            </div>
+          </dl>
 
           {certificate.desc && (
-            <div className="bg-white/[0.02] border border-white/10 rounded-lg p-4">
-              <p className="text-white/80">{certificate.desc}</p>
+            <div className="max-w-3xl border-t border-[var(--hairline)] pt-5">
+              <p className="folio-meta mb-1.5 text-[var(--accent-ink)]">Notes</p>
+              <p className="text-base leading-relaxed text-[var(--fg-muted)]">
+                {certificate.desc}
+              </p>
             </div>
           )}
+        </div>
+      </section>
 
-          {/* Certificate Viewer */}
-          <div className="border border-white/10 rounded-lg overflow-hidden bg-white/[0.02]">
+      <section data-tone="obsidian" className="py-12 md:py-16">
+        <div className="folio-container">
+          <FolioFrame
+            plateNumber="Document Plate"
+            caption={certificate.name}
+            innerClassName="bg-[#1D1B18] p-2 sm:p-4"
+          >
             <CertificateViewer
               isPdf={isPdf}
               viewUrl={viewUrl}
               downloadUrl={downloadUrl}
               certificateName={certificate.name}
-              certificatePath={certificate.path || "/placeholder.svg"}
+              certificatePath={certificate.path}
             />
-          </div>
-
-          {/* Actions */}
-          <div className="flex gap-3">
-            <Button className="bg-white text-black hover:bg-white/90" asChild>
-              <a href={viewUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-4 w-4 mr-2" />
-                Open in New Tab
-              </a>
-            </Button>
-            <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 bg-transparent" asChild>
-              <a href={downloadUrl} download>
-                <Download className="h-4 w-4 mr-2" />
-                Download
-              </a>
-            </Button>
-          </div>
+          </FolioFrame>
         </div>
-      </div>
-    </Layout>
-  )
+      </section>
+    </>
+  );
 }

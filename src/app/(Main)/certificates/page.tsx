@@ -1,46 +1,81 @@
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import Layout from "@/components/dashboard/Layout"
+import { getCategories } from "@/utils/categories";
+import { getCertificates } from "@/utils/certificates";
+import { CertificatesFilter } from "@/components/dashboard/certificate-filter";
+import { PRIMARY_CREDENTIALS } from "@/data/portfolio";
 
-import Link from "next/link"
-import { getCategories } from "@/utils/categories"
-import { getCertificates } from "@/utils/certificates"
-import { CertificatesFilter } from "@/components/dashboard/certificate-filter"
+export const revalidate = 300;
 
 export const metadata = {
-  title: "Certificates - Jean Richnerd Rantabaratrahjaga",
-  description: "Professional certificates and achievements",
-}
+  title: "Certificates Archive",
+  description:
+    "Verified certifications, intellectual property registration, and competition credentials for Jean Richnerd Rantabaratrahjaga.",
+};
 
 export default async function CertificatesPage() {
-  const [certificates, categories] = await Promise.all([getCertificates(), getCategories()])
+  const [certificates, categories] = await Promise.all([
+    getCertificates(),
+    getCategories(),
+  ]);
 
   return (
-    <Layout>
-      <div className="min-h-screen bg-black text-white">
-        {/* Hero Section */}
-        <section className="relative py-20 px-4">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
-
-          <div className="relative z-10 max-w-6xl mx-auto text-center">
-            <Badge variant="outline" className="border-white/20 text-white/80 bg-white/5 mb-4">
-              Achievements
-            </Badge>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Certificates</h1>
-            <p className="text-white/60 text-lg max-w-2xl mx-auto">
-              Professional certifications and achievements that showcase continuous learning and skill development.
+    <>
+      <section
+        data-tone="parchment"
+        className="border-b border-[var(--hairline)] py-20 md:py-28"
+      >
+        <div className="folio-container space-y-14">
+          <header className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="space-y-3 lg:col-span-7">
+              <p className="folio-meta text-[var(--accent-ink)]">V / Archive</p>
+              <h1 className="folio-display text-[var(--fg)]">
+                Certificates & Official Records
+              </h1>
+            </div>
+            <p className="max-w-[44ch] text-base leading-relaxed text-[var(--fg-muted)] lg:col-span-5 lg:justify-self-end lg:text-right">
+              National competency credentials, HKI copyright registration, competition honors, and technical course certificates.
             </p>
-          </div>
-        </section>
+          </header>
 
-        <section className="py-12 px-4">
-          <div className="max-w-6xl mx-auto">
-            <CertificatesFilter certificates={certificates} categories={categories} />
+          {/* Primary Official Verification Links */}
+          <div className="space-y-4 border-t border-[var(--hairline)] pt-8">
+            <p className="folio-meta text-[var(--accent-ink)]">
+              Direct Registry & Official Verification
+            </p>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {PRIMARY_CREDENTIALS.map((cred) => (
+                <a
+                  key={cred.title}
+                  href={cred.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="folio-focus group flex min-h-[88px] flex-col justify-between border border-[var(--hairline)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--accent-rule)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="folio-meta text-[var(--accent-ink)]">
+                      {cred.year} / {cred.credentialType}
+                    </span>
+                    <span aria-hidden="true" className="text-[var(--accent-ink)]">
+                      ↗
+                    </span>
+                  </div>
+                  <div className="mt-3">
+                    <p className="font-display text-xl text-[var(--fg)] group-hover:text-[var(--accent-ink)]">
+                      {cred.title}
+                    </p>
+                    <p className="mt-0.5 text-sm text-[var(--fg-muted)]">{cred.issuer}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-      </div>
-    </Layout>
-  )
+      <section data-tone="obsidian" className="py-20 md:py-28">
+        <div className="folio-container">
+          <CertificatesFilter certificates={certificates} categories={categories} />
+        </div>
+      </section>
+    </>
+  );
 }
